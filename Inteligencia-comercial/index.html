@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inteligencia Comercial - Automatización con IA para Instagram</title>
+    <meta name="description" content="Potencia tus ventas en Instagram con automatización inteligente. Servicios profesionales de IA sin contratos de permanencia.">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Remix Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.5.0/remixicon.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --font-orbitron: 'Orbitron', monospace;
+            --font-poppins: 'Poppins', sans-serif;
+        }
+        body {
+            font-family: var(--font-poppins);
+            overflow-x: hidden;
+        }
+        .orbitron {
+            font-family: var(--font-orbitron);
+        }
+        html {
+            scroll-behavior: smooth;
+        }
+        .touch-target {
+            min-height: 44px;
+            min-width: 44px;
+        }
+        
+        /* Chat Widget Styles */
+        .chat-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+        
+        .chat-button {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            animation: pulse 2s infinite;
+        }
+        
+        .chat-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(59, 130, 246, 0.4);
+        }
+        
+        .chat-window {
+            position: absolute;
+            bottom: 70px;
+            right: 0;
+            width: 350px;
+            height: 500px;
+            background: linear-gradient(135deg, #1f2937, #111827);
+            border-radius: 16px;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            padding: 16px;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 14px;
+            line-height: 1.4;
+            word-wrap: break-word;
+        }
+        
+        .message.bot {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            color: #e5e7eb;
+            align-self: flex-start;
+        }
+        
+        .message.user {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            color: white;
+            align-self: flex-end;
+        }
+        
+        .chat-input-container {
+            padding: 16px;
+            border-top: 1px solid rgba(59, 130, 246, 0.2);
+            display: flex;
+            gap: 8px;
+        }
+        
+        .chat-input {
+            flex: 1;
+            background: rgba(55, 65, 81, 0.5);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 20px;
+            padding: 10px 16px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+        
+        .chat-input:focus {
+            border-color: #3b82f6;
+        }
+        
+        .chat-input::placeholder {
+            color: #9ca3af;
+        }
+        
+        .chat-send-btn {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .chat-send-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .chat-send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .typing-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            color: #9ca3af;
+            font-size: 12px;
+            padding: 8px 16px;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+        
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #9ca3af;
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes typing {
+            0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+            40% { transform: scale(1); opacity: 1; }
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3); }
+            50% { box-shadow: 0 4px 20px rgba(59, 130, 246, 0.6); }
+            100% { box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3); }
+        }
+        
+        @media (max-width: 768px) {
+            .chat-window {
+                width: 300px;
+                height: 450px;
+                bottom: 75px;
+                right: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .chat-window {
+                width: calc(100vw - 40px);
+                right: 10px;
+                left: 10px;
+            }
+            
+            .chat-widget {
+                bottom: 15px;
+                right: 15px;
+            }
+        }
+        
+        /* Scrollbar personalizado para el chat */
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(55, 65, 81, 0.3);
+        }
+        
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-black overflow-x-hidden">
+    <!-- Header -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-black/90 backdrop-blur-md border-b border-blue-500/30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:py-4">
+            <div class="flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#" class="flex items-center text-xl sm:text-2xl font-bold text-white tracking-wider" style="font-family: var(--font-orbitron);">
+                    <img src="IC LOGO.jpg" alt="IC LOGO" class="h-8 mr-2" onerror="this.style.display='none'">
+                    INTELIGENCIA COMERCIAL
+                </a>
+
+                <!-- Desktop Navigation -->
+                <nav class="hidden md:flex items-center space-x-4 sm:space-x-8">
+                    <a href="#" class="text-white hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">
+                        Inicio
+                    </a>
+                    <a href="#servicios" class="text-white hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">
+                        Servicios
+                    </a>
+                    <a href="#planes" class="text-white hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">
+                        Planes
+                    </a>
+                    <a href="#contacto" class="text-white hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">
+                        Contacto
+                    </a>
+                    <a href="https://download948.mediafire.com/naquyja20xcgJv03OIIc0GfyTUtIAyoKY75owdRO7yrzdM3odUq1s7d2Yuy0Q9abLRD584yOYuq3toPDtQ1cUMKmGYcZ2YUWRx7ERyb0M8C3fvYRxjVqYPrtKktDYseqHNE3aArgrE65e9EU1-x0zLKL5MXyxRO2a4McUyGa9GzT6Q/lxwrugd7vqnv041/inteligencia_comercial_instagram_pdf+%281%29.pdf" target="_blank" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-4 py-2 sm:px-6 sm:py-2 rounded-full font-semibold hover:from-blue-400 hover:to-purple-500 transition-all duration-300 cursor-pointer whitespace-nowrap text-sm sm:text-base touch-target">
+                        PDF Informativo
+                    </a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" class="md:hidden w-8 h-8 flex items-center justify-center text-white cursor-pointer touch-target">
+                    <i class="ri-menu-line text-2xl"></i>
+                </button>
+            </div>
+
+            <!-- Mobile Navigation -->
+            <nav id="mobile-menu" class="md:hidden mt-3 pb-4 border-t border-blue-500/30 pt-3 hidden">
+                <div class="flex flex-col space-y-3">
+                    <a href="#" class="text-white hover:text-blue-400 transition-colors cursor-pointer py-2 text-base">
+                        Inicio
+                    </a>
+                    <a href="#servicios" class="text-white hover:text-blue-400 transition-colors cursor-pointer py-2 text-base">
+                        Servicios
+                    </a>
+                    <a href="#planes" class="text-white hover:text-blue-400 transition-colors cursor-pointer py-2 text-base">
+                        Planes
+                    </a>
+                    <a href="#contacto" class="text-white hover:text-blue-400 transition-colors cursor-pointer py-2 text-base">
+                        Contacto
+                    </a>
+                    <a href="https://download948.mediafire.com/naquyja20xcgJv03OIIc0GfyTUtIAyoKY75owdRO7yrzdM3odUq1s7d2Yuy0Q9abLRD584yOYuq3toPDtQ1cUMKmGYcZ2YUWRx7ERyb0M8C3fvYRxjVqYPrtKktDYseqHNE3aArgrE65e9EU1-x0zLKL5MXyxRO2a4McUyGa9GzT6Q/lxwrugd7vqnv041/inteligencia_comercial_instagram_pdf+%281%29.pdf" target="_blank" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-6 py-3 rounded-full font-semibold hover:from-blue-400 hover:to-purple-500 transition-all duration-300 cursor-pointer whitespace-nowrap text-center text-base touch-target">
+                        PDF Informativo
+                    </a>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex items-center justify-center relative overflow-hidden pt-20 sm:pt-24">
+        <!-- Background Image -->
+        <div class="absolute inset-0 bg-cover bg-center bg-no-repeat" style="background-image: url('https://readdy.ai/api/search-image?query=Futuristic%20digital%20tunnel%20with%20geometric%20patterns%2C%20blue%20and%20purple%20neon%20lights%2C%20cyberpunk%20aesthetic%2C%20technological%20corridor%20with%20flowing%20data%20streams%2C%20modern%20sci-fi%20environment%2C%20digital%20transformation%20visualization%2C%20high-tech%20tunnel%20perspective%2C%20glowing%20geometric%20shapes%2C%20advanced%20AI%20technology%20background%2C%20professional%20futuristic%20design%20with%20blue%20purple%20gradient%20lighting&width=1920&height=1080&seq=hero-ai-tunnel&orientation=landscape')">
+            <!-- Dark overlay for better text readability -->
+            <div class="absolute inset-0 bg-gradient-to-r from-black/90 via-black/80 to-black/90"></div>
+        </div>
+
+        <!-- Content -->
+        <div class="relative z-10 text-center px-4 sm:px-6 max-w-5xl mx-auto">
+            <h1 class="text-3xl sm:text-5xl md:text-7xl font-bold text-white mb-3 sm:mb-6" style="font-family: var(--font-orbitron);">
+                INTELIGENCIA
+                <span class="block text-transparent bg-clip-text bg-gradient-to-r from-blue-400 via-purple-500 to-blue-600">
+                    COMERCIAL
+                </span>
+            </h1>
+            
+            <p class="text-lg sm:text-2xl text-gray-300 mb-4 sm:mb-8 max-w-3xl mx-auto font-light">
+                Potencia tus ventas en Instagram con IA avanzada
+            </p>
+            
+            <p class="text-base sm:text-xl text-blue-300 mb-7 sm:mb-12 max-w-2xl mx-auto font-medium">
+                Automatización inteligente que transforma tu comunicación digital y multiplica tus resultados
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center">
+                <a href="https://wa.me/5491122542399?text=Hola! Quiero mi auditoría GRATUITA de Inteligencia Comercial" target="_blank" class="w-full sm:w-auto bg-gradient-to-r from-green-500 to-blue-600 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-semibold hover:from-green-400 hover:to-blue-500 transition-all duration-300 shadow-lg hover:shadow-green-500/25 cursor-pointer touch-target">
+                    🎁 Auditoría GRATUITA
+                </a>
+                <a href="#servicios" class="w-full sm:w-auto border-2 border-blue-500 text-blue-400 px-6 sm:px-8 py-3 sm:py-4 rounded-full text-base sm:text-lg font-semibold hover:bg-blue-500 hover:text-white transition-all duration-300 cursor-pointer touch-target">
+                    Ver Servicios
+                </a>
+            </div>
+        </div>
+
+        <!-- Floating Elements -->
+        <div class="absolute top-12 left-4 w-10 h-10 sm:w-20 sm:h-20 bg-blue-500/20 rounded-full blur-xl animate-pulse"></div>
+        <div class="absolute bottom-16 right-4 w-14 h-14 sm:w-32 sm:h-32 bg-purple-500/20 rounded-full blur-xl animate-pulse delay-1000"></div>
+        <div class="absolute top-1/2 left-1/4 w-7 h-7 sm:w-16 sm:h-16 bg-blue-400/20 rounded-full blur-xl animate-pulse delay-500"></div>
+        <div class="absolute top-1/3 right-1/4 w-10 h-10 sm:w-24 sm:h-24 bg-purple-400/20 rounded-full blur-xl animate-pulse delay-700"></div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="servicios" class="py-16 sm:py-20 bg-gradient-to-b from-black via-gray-900 to-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4" style="font-family: var(--font-orbitron);">
+                    SERVICIOS DE IA
+                </h2>
+                <p class="text-base sm:text-xl text-gray-400 max-w-3xl mx-auto">
+                    Transformamos tu comunicación digital con inteligencia artificial avanzada
+                </p>
+                <div class="mt-6 bg-gradient-to-r from-green-500/20 to-blue-500/20 border border-green-500/30 rounded-2xl p-4 max-w-2xl mx-auto">
+                    <p class="text-green-400 font-semibold text-lg">🎁 AUDITORÍA ESTRATÉGICA GRATUITA</p>
+                    <p class="text-gray-300 text-sm mt-2">Análisis completo de tu presencia digital sin costo. Solo por tiempo limitado.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                <!-- Service 1 - Auditoría GRATUITA -->
+                <div class="bg-gradient-to-b from-green-800/50 to-green-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-green-500/40 hover:border-green-400/60 transition-all duration-300 hover:transform hover:-translate-y-2">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-green-500 to-blue-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="ri-gift-line text-xl sm:text-2xl text-white"></i>
+                    </div>
+                    
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Auditoría Estratégica</h3>
+                    <div class="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-green-400 to-blue-500 mb-3 sm:mb-4">
+                        GRATUITA
+                    </div>
+                    <p class="text-gray-400 text-sm sm:text-base mb-4 sm:mb-6">Análisis completo de tu presencia digital actual con recomendaciones específicas de mejora</p>
+                    
+                    <ul class="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-green-400 mr-2 sm:mr-3"></i>
+                            Análisis de engagement actual
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-green-400 mr-2 sm:mr-3"></i>
+                            Identificación de oportunidades
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-green-400 mr-2 sm:mr-3"></i>
+                            Estrategia personalizada
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-green-400 mr-2 sm:mr-3"></i>
+                            Roadmap de implementación
+                        </li>
+                    </ul>
+                    
+                    <div class="text-xs sm:text-sm text-green-300 font-medium mb-3 sm:mb-4">
+                        🔥 Oferta por tiempo limitado
+                    </div>
+                    
+                    <a href="https://wa.me/5491122542399?text=Hola! Quiero mi auditoría GRATUITA" target="_blank" class="w-full bg-gradient-to-r from-green-500 to-blue-600 text-white py-2 sm:py-3 px-4 sm:px-6 rounded-full font-semibold hover:from-green-400 hover:to-blue-500 transition-all duration-300 cursor-pointer whitespace-nowrap text-center block text-sm sm:text-base touch-target">
+                        Solicitar Auditoría GRATIS
+                    </a>
+                </div>
+
+                <!-- Service 2 -->
+                <div class="bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-blue-500/20 hover:border-purple-500/40 transition-all duration-300 hover:transform hover:-translate-y-2">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="ri-robot-line text-xl sm:text-2xl text-white"></i>
+                    </div>
+                    
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Implementación de IA</h3>
+                    <div class="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-3 sm:mb-4">
+                        Consultar
+                    </div>
+                    <p class="text-gray-400 text-sm sm:text-base mb-4 sm:mb-6">Configuración completa de sistemas de automatización inteligente para Instagram</p>
+                    
+                    <ul class="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Setup de automatización
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Integración con Instagram
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Configuración de flujos
+                        </li>
+                    </ul>
+                    
+                    <div class="text-xs sm:text-sm text-blue-300 font-medium mb-3 sm:mb-4">
+                        Precio personalizado según necesidades
+                    </div>
+                    
+                    <a href="https://wa.me/5491122542399?text=Hola! Quiero información sobre Implementación de IA" target="_blank" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 sm:py-3 px-4 sm:px-6 rounded-full font-semibold hover:from-blue-400 hover:to-purple-500 transition-all duration-300 cursor-pointer whitespace-nowrap text-center block text-sm sm:text-base touch-target">
+                        Solicitar Cotización
+                    </a>
+                </div>
+
+                <!-- Service 3 -->
+                <div class="bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-blue-500/20 hover:border-purple-500/40 transition-all duration-300 hover:transform hover:-translate-y-2">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center mb-4 sm:mb-6">
+                        <i class="ri-settings-3-line text-xl sm:text-2xl text-white"></i>
+                    </div>
+                    
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Orquestación Continua</h3>
+                    <div class="text-2xl sm:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500 mb-3 sm:mb-4">
+                        Consultar
+                    </div>
+                    <p class="text-gray-400 text-sm sm:text-base mb-4 sm:mb-6">Optimización constante y ajustes en tiempo real para maximizar resultados</p>
+                    
+                    <ul class="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Monitoreo 24/7
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Optimización automática
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Reportes detallados
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Soporte especializado
+                        </li>
+                    </ul>
+                    
+                    <div class="text-xs sm:text-sm text-blue-300 font-medium mb-3 sm:mb-4">
+                        Según necesidades específicas
+                    </div>
+                    
+                    <a href="https://wa.me/5491122542399?text=Hola! Quiero información sobre Orquestación Continua" target="_blank" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-2 sm:py-3 px-4 sm:px-6 rounded-full font-semibold hover:from-blue-400 hover:to-purple-500 transition-all duration-300 cursor-pointer whitespace-nowrap text-center block text-sm sm:text-base touch-target">
+                        Solicitar Cotización
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Plans Section -->
+    <section id="planes" class="py-16 sm:py-20 bg-gradient-to-b from-black via-gray-900 to-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4" style="font-family: var(--font-orbitron);">
+                    PLANES PERSONALIZADOS
+                </h2>
+                <p class="text-base sm:text-xl text-gray-400 max-w-3xl mx-auto">
+                    Cada negocio es único. Por eso creamos soluciones a medida de tus necesidades específicas.
+                </p>
+                <p class="text-sm sm:text-lg text-blue-300 mt-3 sm:mt-4 font-medium">
+                    Sin contratos de permanencia • Flexibilidad total • Precios transparentes
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 max-w-5xl mx-auto">
+                <!-- Plan 1 -->
+                <div class="relative bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-blue-500/20 hover:border-purple-500/40 transition-all duration-300">
+                    <div class="text-center mb-6 sm:mb-8">
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Fundación Inteligente</h3>
+                        <div class="flex items-center justify-center mb-3 sm:mb-4">
+                            <span class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                                Consultar
+                            </span>
+                        </div>
+                        <p class="text-gray-400 text-sm sm:text-base">Automatización básica para comenzar tu transformación digital</p>
+                    </div>
+                    
+                    <ul class="space-y-2 sm:space-y-3 mb-6 sm:mb-8">
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Automatización básica de mensajes
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Respuestas inteligentes 24/7
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Programación de contenido
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Reportes básicos
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Soporte por email
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                            Setup inicial incluido
+                        </li>
+                    </ul>
+                    
+                    <div class="text-xs sm:text-sm text-blue-300 font-medium mb-3 sm:mb-4">
+                        💡 Ideal para negocios que recién comienzan con automatización
+                    </div>
+                    
+                    <a href="https://wa.me/5491122542399?text=Hola! Quiero cotización del plan Fundación Inteligente" target="_blank" class="w-full bg-gradient-to-r from-blue-500 to-purple-600 text-white py-3 sm:py-4 px-6 rounded-full font-semibold hover:opacity-90 transition-all duration-300 cursor-pointer whitespace-nowrap text-center block text-base touch-target">
+                        Solicitar Cotización
+                    </a>
+                </div>
+
+                <!-- Plan 2 -->
+                <div class="relative bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-purple-500/60 ring-2 ring-purple-500/20 hover:border-purple-500/40 transition-all duration-300">
+                    <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+                        <div class="bg-gradient-to-r from-purple-500 to-blue-500 text-white px-4 py-1 sm:px-6 sm:py-2 rounded-full text-xs sm:text-sm font-bold">
+                            MÁS SOLICITADO
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mb-6 sm:mb-8">
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-2">Orquestación Profesional</h3>
+                        <div class="flex items-center justify-center mb-3 sm:mb-4">
+                            <span class="text-3xl sm:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">
+                                Consultar
+                            </span>
+                        </div>
+                        <p class="text-gray-400 text-sm sm:text-base">Automatización completa con análisis avanzado y sitio web incluido</p>
+                    </div>
+                    
+                    <ul class="space-y-2 sm:space-y-3 mb-6 sm:mb-8">
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Automatización ilimitada
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Análisis competitivo avanzado
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Soporte prioritario 24/7
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Sitio web profesional incluido*
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Gestión de múltiples cuentas
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Reportes detallados en tiempo real
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Optimización continua con IA
+                        </li>
+                        <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                            <i class="ri-check-line text-purple-400 mr-2 sm:mr-3"></i>
+                            Integración con CRM
+                        </li>
+                    </ul>
+                    
+                    <p class="text-xs text-gray-400 italic mb-3 sm:mb-4">*dominio y host es a cargo del cliente, sino se ofrece un host y dominio gratuito pero funcional</p>
+                    
+                    <div class="text-xs sm:text-sm text-purple-300 font-medium mb-3 sm:mb-4">
+                        🚀 Para negocios que buscan máximo rendimiento
+                    </div>
+                    
+                    <a href="https://wa.me/5491122542399?text=Hola! Quiero cotización del plan Orquestación Profesional" target="_blank" class="w-full bg-gradient-to-r from-purple-500 to-blue-600 text-white py-3 sm:py-4 px-6 rounded-full font-semibold hover:opacity-90 transition-all duration-300 cursor-pointer whitespace-nowrap text-center block text-base touch-target">
+                        Solicitar Cotización
+                    </a>
+                </div>
+            </div>
+            
+            <div class="text-center mt-12">
+                <div class="bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 rounded-2xl p-6 max-w-3xl mx-auto">
+                    <h3 class="text-xl font-bold text-white mb-3">¿Necesitas algo específico?</h3>
+                    <p class="text-gray-300 mb-4">Creamos soluciones personalizadas para cada tipo de negocio. Desde emprendedores individuales hasta grandes empresas.</p>
+                    <a href="https://wa.me/5491122542399?text=Hola! Necesito una solución personalizada" target="_blank" class="inline-block bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-full font-semibold hover:opacity-90 transition-all duration-300 cursor-pointer touch-target">
+                        Solicitar Plan Personalizado
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section class="py-16 sm:py-20 bg-gradient-to-b from-black via-gray-900 to-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4" style="font-family: var(--font-orbitron);">
+                    PREGUNTAS FRECUENTES
+                </h2>
+                <p class="text-base sm:text-xl text-gray-400 max-w-3xl mx-auto">
+                    Resolvemos tus dudas sobre la automatización con IA
+                </p>
+            </div>
+
+            <div class="max-w-3xl mx-auto">
+                <div class="bg-gradient-to-r from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-xl mb-3 sm:mb-4 border border-blue-500/20">
+                    <button class="faq-button w-full text-left p-4 sm:p-6 flex items-center justify-between hover:bg-blue-500/5 transition-colors cursor-pointer touch-target">
+                        <h3 class="text-base sm:text-lg font-semibold text-white pr-2 sm:pr-4">¿Por qué la auditoría es gratuita?</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-add-line text-blue-400 text-xl"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="faq-content px-4 pb-4 sm:px-6 sm:pb-6 hidden">
+                        <p class="text-gray-300 leading-relaxed text-sm sm:text-base">Ofrecemos la auditoría gratuita porque estamos seguros de que cuando veas el potencial real de tu Instagram, querrás trabajar con nosotros. Es nuestra forma de demostrar valor antes de pedirte cualquier inversión. Sin compromiso, sin letra chica.</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-xl mb-3 sm:mb-4 border border-blue-500/20">
+                    <button class="faq-button w-full text-left p-4 sm:p-6 flex items-center justify-between hover:bg-blue-500/5 transition-colors cursor-pointer touch-target">
+                        <h3 class="text-base sm:text-lg font-semibold text-white pr-2 sm:pr-4">¿Por qué no publican los precios directamente?</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-add-line text-blue-400 text-xl"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="faq-content px-4 pb-4 sm:px-6 sm:pb-6 hidden">
+                        <p class="text-gray-300 leading-relaxed text-sm sm:text-base">Cada negocio tiene necesidades diferentes. Un restaurante no necesita lo mismo que una tienda online o un coach personal. Por eso personalizamos cada propuesta según tu industria, tamaño de audiencia y objetivos específicos. Así te aseguras de pagar solo por lo que realmente necesitas.</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-xl mb-3 sm:mb-4 border border-blue-500/20">
+                    <button class="faq-button w-full text-left p-4 sm:p-6 flex items-center justify-between hover:bg-blue-500/5 transition-colors cursor-pointer touch-target">
+                        <h3 class="text-base sm:text-lg font-semibold text-white pr-2 sm:pr-4">¿Cómo acceden a mi cuenta de Instagram de forma segura?</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-add-line text-blue-400 text-xl"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="faq-content px-4 pb-4 sm:px-6 sm:pb-6 hidden">
+                        <p class="text-gray-300 leading-relaxed text-sm sm:text-base">Accedemos a tu cuenta de Instagram a través de métodos seguros y con tu autorización explícita, siguiendo los protocolos de seguridad de la plataforma. Toda la información y credenciales son tratadas con la más estricta confidencialidad bajo un acuerdo de servicio. Tu control y la seguridad de tu cuenta son nuestra prioridad.</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-xl mb-3 sm:mb-4 border border-blue-500/20">
+                    <button class="faq-button w-full text-left p-4 sm:p-6 flex items-center justify-between hover:bg-blue-500/5 transition-colors cursor-pointer touch-target">
+                        <h3 class="text-base sm:text-lg font-semibold text-white pr-2 sm:pr-4">¿Es seguro para mi cuenta? ¿Hay riesgo de bloqueo?</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-add-line text-blue-400 text-xl"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="faq-content px-4 pb-4 sm:px-6 sm:pb-6 hidden">
+                        <p class="text-gray-300 leading-relaxed text-sm sm:text-base">Es completamente seguro. Utilizamos APIs oficiales y seguimos las políticas de Instagram al pie de la letra. Nuestras automatizaciones simulan un comportamiento humano natural, evitando cualquier tipo de acción que pueda ser penalizada por la plataforma. Llevamos años haciéndolo sin un solo incidente.</p>
+                    </div>
+                </div>
+
+                <div class="bg-gradient-to-r from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-xl mb-3 sm:mb-4 border border-blue-500/20">
+                    <button class="faq-button w-full text-left p-4 sm:p-6 flex items-center justify-between hover:bg-blue-500/5 transition-colors cursor-pointer touch-target">
+                        <h3 class="text-base sm:text-lg font-semibold text-white pr-2 sm:pr-4">¿Pierdo el control de mi cuenta o puedo ver lo que pasa?</h3>
+                        <div class="w-6 h-6 flex items-center justify-center">
+                            <i class="ri-add-line text-blue-400 text-xl"></i>
+                        </div>
+                    </button>
+                    
+                    <div class="faq-content px-4 pb-4 sm:px-6 sm:pb-6 hidden">
+                        <p class="text-gray-300 leading-relaxed text-sm sm:text-base">¡Para nada! Mantienes el control total. Puedes ver todas las conversaciones en tiempo real desde tu panel. Si el bot detecta una consulta que requiere tu intervención (por ejemplo, una pregunta muy específica o una situación delicada), te notifica al instante para que puedas responder personalmente. Así, combinamos la eficiencia de la automatización con tu toque personal cuando es necesario.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contacto" class="py-16 sm:py-20 bg-gradient-to-b from-black via-gray-900 to-black">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="text-center mb-12 sm:mb-16">
+                <h2 class="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-3 sm:mb-4" style="font-family: var(--font-orbitron);">
+                    CONTACTO
+                </h2>
+                <p class="text-base sm:text-xl text-gray-400 max-w-3xl mx-auto">
+                    Comienza tu transformación digital hoy mismo
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-12 max-w-6xl mx-auto">
+                <!-- Contact Form -->
+                <div class="bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-blue-500/20">
+                    <h3 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Solicita tu Auditoría Gratuita</h3>
+                    
+                    <form id="contact-form" class="space-y-4 sm:space-y-6">
+                        <div>
+                            <label for="name" class="block text-sm font-medium text-gray-300 mb-2">
+                                Nombre Completo
+                            </label>
+                            <input
+                                type="text"
+                                id="name"
+                                name="name"
+                                required
+                                class="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-colors text-sm"
+                                placeholder="Tu nombre completo"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="business" class="block text-sm font-medium text-gray-300 mb-2">
+                                Nombre de tu Negocio
+                            </label>
+                            <input
+                                type="text"
+                                id="business"
+                                name="business"
+                                required
+                                class="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-colors text-sm"
+                                placeholder="Nombre de tu negocio"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-300 mb-2">
+                                Teléfono
+                            </label>
+                            <input
+                                type="tel"
+                                id="phone"
+                                name="phone"
+                                required
+                                class="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-colors text-sm"
+                                placeholder="+54 9 11 2254-2399"
+                            />
+                        </div>
+
+                        <div>
+                            <label for="message" class="block text-sm font-medium text-gray-300 mb-2">
+                                Mensaje
+                            </label>
+                            <textarea
+                                id="message"
+                                name="message"
+                                required
+                                maxlength="500"
+                                rows="4"
+                                class="w-full bg-gray-700/50 border border-gray-600 rounded-lg px-3 py-2 sm:px-4 sm:py-3 text-white placeholder-gray-400 focus:outline-none focus:border-blue-500 transition-colors text-sm resize-none"
+                                placeholder="Cuéntanos sobre tu negocio y cómo podemos ayudarte..."
+                            ></textarea>
+                            <div id="char-count" class="text-right text-xs text-gray-400 mt-1">
+                                0/500
+                            </div>
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="w-full bg-gradient-to-r from-green-500 to-blue-600 text-white py-3 sm:py-4 px-6 rounded-full font-semibold hover:from-green-400 hover:to-blue-500 transition-all duration-300 cursor-pointer whitespace-nowrap text-base touch-target"
+                        >
+                            🎁 Solicitar Auditoría GRATUITA
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Company Info -->
+                <div class="space-y-6 sm:space-y-8">
+                    <div class="bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-blue-500/20">
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-4 sm:mb-6">Información de la Empresa</h3>
+                        
+                        <div class="space-y-3 sm:space-y-4">
+                            <div class="flex items-start space-x-3 sm:space-x-4">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                    <i class="ri-phone-line text-white text-lg sm:text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-semibold text-base sm:text-lg">Teléfono</h4>
+                                    <p class="text-gray-400 text-sm sm:text-base">+54 9 11 2254-2399</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3 sm:space-x-4">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                    <i class="ri-mail-line text-white text-lg sm:text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-semibold text-base sm:text-lg">Email</h4>
+                                    <p class="text-gray-400 text-sm sm:text-base">tomaspelascini@gmail.com</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start space-x-3 sm:space-x-4">
+                                <div class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                                    <i class="ri-whatsapp-line text-white text-lg sm:text-xl"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-white font-semibold text-base sm:text-lg">WhatsApp</h4>
+                                    <a href="https://wa.me/5491122542399" target="_blank" class="text-blue-400 hover:text-blue-300 transition-colors cursor-pointer text-sm sm:text-base">
+                                        Contactar ahora
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-b from-gray-800/50 to-gray-900/50 backdrop-blur-sm rounded-2xl p-6 sm:p-8 border border-blue-500/20">
+                        <h3 class="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4">¿Por qué elegirnos?</h3>
+                        <ul class="space-y-2 sm:space-y-3">
+                            <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                                <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                                Auditoría estratégica gratuita
+                            </li>
+                            <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                                <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                                Tecnología de vanguardia
+                            </li>
+                            <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                                <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                                Soporte especializado 24/7
+                            </li>
+                            <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                                <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                                Sin contratos de permanencia
+                            </li>
+                            <li class="flex items-center text-gray-300 text-sm sm:text-base">
+                                <i class="ri-check-line text-blue-400 mr-2 sm:mr-3"></i>
+                                Precios transparentes y personalizados
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-blue-500/30 py-10 sm:py-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <!-- Brand -->
+                <div class="md:col-span-2">
+                    <a href="#" class="text-xl sm:text-2xl font-bold text-white mb-3 sm:mb-4 block tracking-wider" style="font-family: var(--font-orbitron);">
+                        INTELIGENCIA COMERCIAL
+                    </a>
+                    <p class="text-gray-400 text-sm sm:text-base mb-4 sm:mb-6 max-w-md">
+                        Transformamos tu comunicación digital con IA avanzada. 
+                        Automatización inteligente para Instagram que potencia tus ventas sin comprometer la autenticidad.
+                    </p>
+                    <div class="flex space-x-3 sm:space-x-4">
+                        <a href="https://wa.me/5491122542399" target="_blank" class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer touch-target">
+                            <i class="ri-whatsapp-line text-white text-lg sm:text-xl"></i>
+                        </a>
+                        <a href="https://www.facebook.com/tomaspelascini1" target="_blank" class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer touch-target">
+                            <i class="ri-facebook-line text-white text-lg sm:text-xl"></i>
+                        </a>
+                        <a href="https://www.instagram.com/tomas.dgk1" target="_blank" class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer touch-target">
+                            <i class="ri-instagram-line text-white text-lg sm:text-xl"></i>
+                        </a>
+                        <a href="https://www.linkedin.com/in/tom%C3%A1s-pelascini-110219236?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=ios_app" target="_blank" class="w-9 h-9 sm:w-10 sm:h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center hover:opacity-80 transition-opacity cursor-pointer touch-target">
+                            <i class="ri-linkedin-line text-white text-lg sm:text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Services -->
+                <div>
+                    <h4 class="text-white font-semibold mb-3 sm:mb-4 text-base sm:text-lg">Servicios</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#servicios" class="text-gray-400 hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">Auditoría Gratuita</a></li>
+                        <li><a href="#servicios" class="text-gray-400 hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">Implementación de IA</a></li>
+                        <li><a href="#servicios" class="text-gray-400 hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">Orquestación Continua</a></li>
+                        <li><a href="#planes" class="text-gray-400 hover:text-blue-400 transition-colors cursor-pointer text-sm sm:text-base">Planes Personalizados</a></li>
+                    </ul>
+                </div>
+
+                <!-- Contact -->
+                <div>
+                    <h4 class="text-white font-semibold mb-3 sm:mb-4 text-base sm:text-lg">Contacto</h4>
+                    <ul class="space-y-2">
+                        <li class="text-gray-400 flex items-center text-sm sm:text-base">
+                            <i class="ri-mail-line mr-2"></i>
+                            tomaspelascini@gmail.com
+                        </li>
+                        <li class="text-gray-400 flex items-center text-sm sm:text-base">
+                            <i class="ri-phone-line mr-2"></i>
+                            +54 9 11 2254-2399
+                        </li>
+                        <li>
+                            <a href="https://wa.me/5491122542399" target="_blank" class="text-blue-400 hover:text-blue-300 transition-colors cursor-pointer flex items-center text-sm sm:text-base">
+                                <i class="ri-whatsapp-line mr-2"></i>
+                                WhatsApp Directo
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="border-t border-blue-500/30 mt-10 sm:mt-12 pt-6 sm:pt-8 text-center">
+                <p class="text-gray-400 text-sm sm:text-base">
+                    2024 Inteligencia Comercial. Todos los derechos reservados. Automatización con IA para el futuro digital.
+                </p>
+                <p class="text-xs sm:text-sm text-gray-500 mt-1 sm:mt-2">
+                    Auditoría gratuita • Sin contratos de permanencia • Flexibilidad total • Precios transparentes
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Chat Widget -->
+    <div class="chat-widget">
+        <div class="chat-window" id="chat-window">
+            <div class="chat-header">
+                <div class="flex items-center">
+                    <div class="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center mr-3">
+                        <i class="ri-robot-line text-white"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold">Asistente IA</h4>
+                        <p class="text-xs opacity-80">Inteligencia Comercial</p>
+                    </div>
+                </div>
+                <button id="chat-close" class="text-white/80 hover:text-white touch-target">
+                    <i class="ri-close-line text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="chat-messages" id="chat-messages">
+                <div class="message bot">
+                    ¡Hola! Soy el asistente de Inteligencia Comercial. ¿En qué puedo ayudarte hoy? Puedes preguntarme sobre nuestros servicios, la auditoría GRATUITA, o cómo la automatización con IA puede transformar tu negocio.
+                </div>
+            </div>
+            
+            <div class="typing-indicator" id="typing-indicator">
+                <div class="typing-dots">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                </div>
+                <span>Escribiendo...</span>
+            </div>
+            
+            <div class="chat-input-container">
+                <input 
+                    type="text" 
+                    id="chat-input" 
+                    class="chat-input" 
+                    placeholder="Escribe tu mensaje..."
+                    maxlength="500"
+                />
+                <button id="chat-send" class="chat-send-btn">
+                    <i class="ri-send-plane-line text-white"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="chat-button" id="chat-button">
+            <i class="ri-message-3-line text-white text-2xl"></i>
+        </div>
+    </div>
+
+    <script>
+        // Mobile menu toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const menuIcon = mobileMenuBtn.querySelector('i');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if (mobileMenu.classList.contains('hidden')) {
+                menuIcon.className = 'ri-menu-line text-2xl';
+            } else {
+                menuIcon.className = 'ri-close-line text-2xl';
+            }
+        });
+
+        // Cerrar menú móvil al hacer clic en un enlace
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+                menuIcon.className = 'ri-menu-line text-2xl';
+            });
+        });
+
+        // FAQ accordion
+        const faqButtons = document.querySelectorAll('.faq-button');
+        
+        faqButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const content = button.nextElementSibling;
+                const icon = button.querySelector('i');
+                
+                // Close all other FAQs
+                faqButtons.forEach(otherButton => {
+                    if (otherButton !== button) {
+                        const otherContent = otherButton.nextElementSibling;
+                        const otherIcon = otherButton.querySelector('i');
+                        otherContent.classList.add('hidden');
+                        otherIcon.className = 'ri-add-line text-blue-400 text-xl';
+                    }
+                });
+                
+                // Toggle current FAQ
+                content.classList.toggle('hidden');
+                if (content.classList.contains('hidden')) {
+                    icon.className = 'ri-add-line text-blue-400 text-xl';
+                } else {
+                    icon.className = 'ri-subtract-line text-blue-400 text-xl';
+                }
+            });
+        });
+
+        // Contact form
+        const contactForm = document.getElementById('contact-form');
+        const messageTextarea = document.getElementById('message');
+        const charCount = document.getElementById('char-count');
+
+        // Character counter
+        messageTextarea.addEventListener('input', () => {
+            const length = messageTextarea.value.length;
+            charCount.textContent = `${length}/500`;
+        });
+
+        // Form submission to WhatsApp
+        contactForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const business = document.getElementById('business').value;
+            const phone = document.getElementById('phone').value;
+            const message = document.getElementById('message').value;
+            
+            const whatsappMessage = `Solicitud de Auditoría GRATUITA:\n\nNombre: ${name}\nNegocio: ${business}\nTeléfono: ${phone}\nMensaje: ${message}`;
+            const whatsappUrl = `https://wa.me/5491122542399?text=${encodeURIComponent(whatsappMessage)}`;
+            
+            window.open(whatsappUrl, '_blank');
+            contactForm.reset();
+            charCount.textContent = '0/500';
+        });
+
+        // Chat Widget Functionality
+        const chatButton = document.getElementById('chat-button');
+        const chatWindow = document.getElementById('chat-window');
+        const chatClose = document.getElementById('chat-close');
+        const chatInput = document.getElementById('chat-input');
+        const chatSend = document.getElementById('chat-send');
+        const chatMessages = document.getElementById('chat-messages');
+        const typingIndicator = document.getElementById('typing-indicator');
+
+        // Toggle chat window
+        chatButton.addEventListener('click', () => {
+            chatWindow.style.display = chatWindow.style.display === 'flex' ? 'none' : 'flex';
+            if (chatWindow.style.display === 'flex') {
+                chatInput.focus();
+            }
+        });
+
+        chatClose.addEventListener('click', () => {
+            chatWindow.style.display = 'none';
+        });
+
+        // Send message function - CONFIGURADO PARA NETLIFY FUNCTIONS
+        async function sendMessage(message) {
+            if (!message.trim()) return;
+
+            // Disable input while processing
+            chatInput.disabled = true;
+            chatSend.disabled = true;
+
+            // Add user message
+            addMessage(message, 'user');
+            chatInput.value = '';
+
+            // Show typing indicator
+            typingIndicator.style.display = 'flex';
+
+            try {
+                const response = await fetch('/.netlify/functions/chat', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: message.trim()
+                    })
+                });
+
+                const data = await response.json();
+                
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+
+                if (data.response) {
+                    addMessage(data.response, 'bot');
+                } else {
+                    addMessage('Tengo problemas técnicos momentáneos. Para atención inmediata y tu auditoría GRATUITA: WhatsApp +54 9 11 2254-2399', 'bot');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                typingIndicator.style.display = 'none';
+                addMessage('Problemas de conexión. Para atención inmediata y auditoría GRATUITA: WhatsApp +54 9 11 2254-2399', 'bot');
+            } finally {
+                // Re-enable input
+                chatInput.disabled = false;
+                chatSend.disabled = false;
+                chatInput.focus();
+            }
+        }
+
+        // Add message to chat
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}`;
+            messageDiv.textContent = text;
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // Send message on button click
+        chatSend.addEventListener('click', () => {
+            if (!chatSend.disabled) {
+                sendMessage(chatInput.value);
+            }
+        });
+
+        // Send message on Enter key
+        chatInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !chatInput.disabled) {
+                sendMessage(chatInput.value);
+            }
+        });
+
+        // Prevent form submission when chat input is focused
+        chatInput.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+        });
+
+        // Close chat when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!chatWindow.contains(e.target) && !chatButton.contains(e.target)) {
+                if (chatWindow.style.display === 'flex') {
+                    chatWindow.style.display = 'none';
+                }
+            }
+        });
+
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    // Close mobile menu if open
+                    mobileMenu.classList.add('hidden');
+                    menuIcon.className = 'ri-menu-line text-2xl';
+                    
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+
+        // Initialize first section as visible
+        document.querySelector('section').style.opacity = '1';
+        document.querySelector('section').style.transform = 'translateY(0)';
+    </script>
+</body>
+</html>
